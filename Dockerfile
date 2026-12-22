@@ -1,4 +1,4 @@
-FROM golang:1.21-alpine AS builder
+FROM golang:1.26-alpine AS builder
 
 WORKDIR /build
 
@@ -12,6 +12,9 @@ COPY internal ./internal
 RUN GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build -ldflags="-w -s" -o http -v ./cmd/http
 
 FROM alpine:latest
+
+# Apply security updates newer than the base image
+RUN apk upgrade --no-cache
 
 ARG APP_PORT=80
 ARG PUBLIC_PATH=/app/public
